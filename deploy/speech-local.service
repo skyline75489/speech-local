@@ -1,0 +1,73 @@
+[Unit]
+Description=Local speech service: ASR + diarization + TTS (sherpa-onnx, CPU compute)
+Documentation=file://%h/Projects/speech-local/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Projects/speech-local
+
+# The models live outside the repo (~/.cache/ct-local/models) so a git clean
+# never touches them.
+Environment=ASR_MODEL_DIR=%h/.cache/ct-local/models
+# TTS engine: kitten (KittenTTS, English), kokoro (multi-lang zh/en), or
+# supertonic (Supertonic 3, 31 languages, 10 speaker styles).
+Environment=TTS_ENGINE=supertonic
+Environment=TTS_MODEL_DIR=%h/.cache/ct-local/models/tts/sherpa-onnx-supertonic-3-tts-int8-2026-05-11
+# Supertonic v3: speaker style id 0-9. Language is set per request (default en).
+Environment=TTS_DEFAULT_SID=0
+Environment=TTS_DEFAULT_LANG=en
+Environment=TTS_DEFAULT_NUM_STEPS=5
+# Paseo sends no speed field.
+Environment=TTS_DEFAULT_SPEED=1.1
+
+# Bound to all interfaces so the phone can post recordings straight to this
+# service. It has NO authentication - keep it on a trusted LAN.
+Environment=ASR_HOST=0.0.0.0
+Environment=ASR_PORT=8082
+
+# CPU COMPUTE ONLY.
+# This host has an NVIDIA RTX 3060, but the ASR stack is deliberately CPU-only:
+#   * sherpa-onnx 2.0.3 "core" wheel -> CPU onnxruntime build, no CUDA EP
+#   * services/asr.py hardcodes provider="cpu" for the recognizer
+#     (from_sense_voice / from_paraformer)
+#   * diarization runs on sherpa-onnx's own CPU kernels
+# CUDA_VISIBLE_DEVICES= makes that explicit and guarantees no GPU is ever
+# grabbed, even if a CUDA-enabled wheel is dropped in later.
+Environment=CUDA_VISIBLE_DEVICES=
+Environment=OMP_NUM_THREADS=8
+# 16 cores here; 8 intra-op threads for the recognizer and the speaker
+# embedding extractor (both read this).
+Environment=ASR_NUM_THREADS=8
+
+# Recognizer: sensevoice (default, punctuation + ITN) or paraformer.
+# SenseVoice is tuned on short utterances and is decoded per VAD chunk; fed a
+# whole recording it silently truncates, which is why the chunk loop exists.
+Environment=ASR_ENGINE=sensevoice
+Environment=ASR_LANGUAGE=auto
+Environment=ASR_USE_ITN=1
+# Window step of the pyannote speaker segmenter: 0.1 = 10x overlap (slow),
+# 0.25 = same segments, ~2.4x faster. See services/asr.py.
+Environment=ASR_DIARIZATION_SHIFT=0.25
+Environment=PYTHONUNBUFFERED=1
+
+# ffmpeg/ffprobe decode every uploaded recording (and encode non-wav TTS).
+# On this host they are user-installed in ~/.local/bin; keep that on PATH or
+# the service starts fine but every transcription/TTS transcode fails.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+# Starlette spools the uploaded audio (>1 MB) to a temp file BEFORE the handler
+# runs, using tempfile.gettempdir(). Keep the spool on disk, never on a RAM
+# tmpfs with a small per-user quota.
+Environment=TMPDIR=/var/tmp/speech-local
+ExecStartPre=/usr/bin/mkdir -p /var/tmp/speech-local
+
+ExecStart=%h/.local/share/ct-local/venv/bin/python services/server.py
+
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+
+[Install]
+WantedBy=default.target

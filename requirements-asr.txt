@@ -1,0 +1,17 @@
+# Local ASR + diarization service (sherpa-onnx).
+#
+# Install into a SEPARATE venv - the app venv must not carry onnxruntime:
+#
+#   python3.14 -m venv ~/.local/share/ct-local/venv
+#   ~/.local/share/ct-local/venv/bin/pip install -r requirements-asr.txt
+#
+# The service itself lives in services/server.py (ASR in asr.py, TTS in tts.py).
+
+sherpa-onnx==2.0.3
+numpy>=1.26
+fastapi>=0.115
+python-multipart>=0.0.9
+uvicorn>=0.30
+# /v1/audio/speech picks a male/female voice by text language when the client
+# sends no `lang`; tts.py falls back to TTS_DEFAULT_LANG if it is missing.
+lingua-language-detector>=2.2
