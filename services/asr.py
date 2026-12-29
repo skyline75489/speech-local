@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 import sherpa_onnx
 
-MODEL_DIR = Path(os.environ.get("ASR_MODEL_DIR", "~/.cache/ct-local/models")).expanduser()
+MODEL_DIR = Path(os.environ.get("ASR_MODEL_DIR", "~/.cache/speech-local/models")).expanduser()
 ASR_DIR = MODEL_DIR / "asr" / "paraformer"
 SV_DIR = MODEL_DIR / "asr" / "sensevoice"
 VAD_MODEL = MODEL_DIR / "vad" / "silero_vad.onnx"

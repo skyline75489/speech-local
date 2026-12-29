@@ -2,8 +2,8 @@
 #
 # Install into a SEPARATE venv - the app venv must not carry onnxruntime:
 #
-#   python3.14 -m venv ~/.local/share/ct-local/venv
-#   ~/.local/share/ct-local/venv/bin/pip install -r requirements-asr.txt
+#   python3.14 -m venv ~/.local/share/speech-local/venv
+#   ~/.local/share/speech-local/venv/bin/pip install -r requirements.txt
 #
 # The service itself lives in services/server.py (ASR in asr.py, TTS in tts.py).
 

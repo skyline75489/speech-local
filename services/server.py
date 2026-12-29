@@ -3,7 +3,7 @@
 This is the entrypoint. It wires the ASR and TTS modules into a FastAPI app.
 
 Run:
-  ~/.local/share/ct-local/venv/bin/python services/server.py
+  ~/.local/share/speech-local/venv/bin/python services/server.py
 
 Endpoints (OpenAI-shaped):
   POST /v1/audio/transcriptions   multipart: file, model, language, diarize

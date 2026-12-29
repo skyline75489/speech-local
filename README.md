@@ -17,11 +17,11 @@ The service listens on `0.0.0.0:8082` by default and has **no authentication** â
 
 ```bash
 # 1. models (~500 MB, public GitHub releases - no HF token needed)
-./tools/fetch_asr_models.sh                 # -> ~/.cache/ct-local/models
+./tools/fetch_asr_models.sh                 # -> ~/.cache/speech-local/models
 
 # 2. service (separate venv: onnxruntime must not leak into other app venvs)
-/usr/bin/python3.14 -m venv ~/.local/share/ct-local/venv
-~/.local/share/ct-local/venv/bin/pip install -r requirements-asr.txt
+/usr/bin/python3.14 -m venv ~/.local/share/speech-local/venv
+~/.local/share/speech-local/venv/bin/pip install -r requirements.txt
 
 # 3. run
 cp deploy/speech-local.service ~/.config/systemd/user/   # assumes clone at ~/Projects/speech-local; edit WorkingDirectory if not
@@ -32,8 +32,8 @@ curl http://127.0.0.1:8082/health
 Manual run:
 
 ```bash
-ASR_MODEL_DIR=~/.cache/ct-local/models \
-  ~/.local/share/ct-local/venv/bin/python services/server.py
+ASR_MODEL_DIR=~/.cache/speech-local/models \
+  ~/.local/share/speech-local/venv/bin/python services/server.py
 ```
 
 ## Notes
@@ -48,7 +48,7 @@ ASR_MODEL_DIR=~/.cache/ct-local/models \
 
 | var | purpose |
 |---|---|
-| `ASR_MODEL_DIR` | model directory (default `~/.cache/ct-local/models`) |
+| `ASR_MODEL_DIR` | model directory (default `~/.cache/speech-local/models`) |
 | `ASR_ENGINE` | `sensevoice` (default) or `paraformer` |
 | `ASR_LANGUAGE` | SenseVoice language hint (default `auto`) |
 | `ASR_USE_ITN` | SenseVoice inverse text normalization (default `1`) |

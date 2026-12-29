@@ -22,7 +22,7 @@ from typing import Any
 import numpy as np
 import sherpa_onnx
 
-MODEL_DIR = Path(os.environ.get("ASR_MODEL_DIR", "~/.cache/ct-local/models")).expanduser()
+MODEL_DIR = Path(os.environ.get("ASR_MODEL_DIR", "~/.cache/speech-local/models")).expanduser()
 
 # TTS engine: "kitten" (KittenTTS, English), "kokoro" (Kokoro, zh/en),
 # "supertonic" (Supertonic 3, 31 languages), or "auto" (detect from TTS_MODEL_DIR).

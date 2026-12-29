@@ -8,13 +8,13 @@ Wants=network-online.target
 Type=simple
 WorkingDirectory=%h/Projects/speech-local
 
-# The models live outside the repo (~/.cache/ct-local/models) so a git clean
+# The models live outside the repo (~/.cache/speech-local/models) so a git clean
 # never touches them.
-Environment=ASR_MODEL_DIR=%h/.cache/ct-local/models
+Environment=ASR_MODEL_DIR=%h/.cache/speech-local/models
 # TTS engine: kitten (KittenTTS, English), kokoro (multi-lang zh/en), or
 # supertonic (Supertonic 3, 31 languages, 10 speaker styles).
 Environment=TTS_ENGINE=supertonic
-Environment=TTS_MODEL_DIR=%h/.cache/ct-local/models/tts/sherpa-onnx-supertonic-3-tts-int8-2026-05-11
+Environment=TTS_MODEL_DIR=%h/.cache/speech-local/models/tts/sherpa-onnx-supertonic-3-tts-int8-2026-05-11
 # Supertonic v3: speaker style id 0-9. Language is set per request (default en).
 Environment=TTS_DEFAULT_SID=0
 Environment=TTS_DEFAULT_LANG=en
@@ -63,7 +63,7 @@ Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=TMPDIR=/var/tmp/speech-local
 ExecStartPre=/usr/bin/mkdir -p /var/tmp/speech-local
 
-ExecStart=%h/.local/share/ct-local/venv/bin/python services/server.py
+ExecStart=%h/.local/share/speech-local/venv/bin/python services/server.py
 
 Restart=always
 RestartSec=3

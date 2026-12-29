@@ -6,7 +6,7 @@
 #
 #   ./tools/fetch_asr_models.sh [target_dir]
 #
-# Layout created under the target dir (default ~/.cache/ct-local/models):
+# Layout created under the target dir (default ~/.cache/speech-local/models):
 #   asr/paraformer/model.int8.onnx   + tokens.txt
 #   vad/silero_vad.onnx
 #   diarization/model.onnx                          (pyannote segmentation)
@@ -18,7 +18,7 @@
 
 set -euo pipefail
 
-TARGET="${1:-$HOME/.cache/ct-local/models}"
+TARGET="${1:-$HOME/.cache/speech-local/models}"
 RELEASES="https://github.com/k2-fsa/sherpa-onnx/releases/download"
 CURL=(curl -fL --retry 5 --retry-delay 5 --retry-all-errors -C - --connect-timeout 20)
 
