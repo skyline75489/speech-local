@@ -41,11 +41,14 @@ Environment=OMP_NUM_THREADS=8
 # embedding extractor (both read this).
 Environment=ASR_NUM_THREADS=8
 
-# Recognizer: sensevoice (default, punctuation + ITN) or paraformer.
-# SenseVoice is tuned on short utterances and is decoded per VAD chunk; fed a
-# whole recording it silently truncates, which is why the chunk loop exists.
-Environment=ASR_ENGINE=sensevoice
-Environment=ASR_LANGUAGE=auto
+# Recognizer: firered (FireRedASR2-AED, zh/en, best quality on this host),
+# sensevoice (default, punctuation + ITN), or paraformer. All are decoded per
+# VAD chunk; SenseVoice in particular truncates a whole recording silently.
+Environment=ASR_ENGINE=firered
+# zh, not auto: SenseVoice's per-chunk language ID regularly mislabels short
+# Mandarin chunks as Japanese. A request's `language` field (zh-CN -> zh) still
+# overrides this; auto is only for mixed-language input.
+Environment=ASR_LANGUAGE=zh
 Environment=ASR_USE_ITN=1
 # Window step of the pyannote speaker segmenter: 0.1 = 10x overlap (slow),
 # 0.25 = same segments, ~2.4x faster. See services/asr.py.

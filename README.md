@@ -1,6 +1,6 @@
 # speech-local
 
-Local speech service (sherpa-onnx, CPU-only): Chinese ASR (SenseVoice / paraformer-zh, int8 ONNX), speaker diarization (pyannote-segmentation + 3dspeaker/ERes2Net), and text-to-speech.
+Local speech service (sherpa-onnx, CPU-only): Chinese ASR (FireRedASR2 / SenseVoice / paraformer-zh, int8 ONNX), speaker diarization (pyannote-segmentation + 3dspeaker/ERes2Net), and text-to-speech.
 
 It exposes an OpenAI-shaped audio API, so clients (e.g. `conversation-transcriber`, Paseo, LocalAI-compatible callers) can use it as a drop-in local backend.
 
@@ -18,6 +18,7 @@ The service listens on `0.0.0.0:8082` by default and has **no authentication** �
 ```bash
 # 1. models (~500 MB, public GitHub releases - no HF token needed)
 ./tools/fetch_asr_models.sh                 # -> ~/.cache/speech-local/models
+./tools/fetch_asr_models.sh --firered      # optional +~1.2 GB for ASR_ENGINE=firered
 
 # 2. service (separate venv: onnxruntime must not leak into other app venvs)
 /usr/bin/python3.14 -m venv ~/.local/share/speech-local/venv
@@ -40,7 +41,7 @@ ASR_MODEL_DIR=~/.cache/speech-local/models \
 
 - CPU-only by design (`CUDA_VISIBLE_DEVICES=`; recognizer uses `provider="cpu"`).
 - `ffmpeg`/`ffprobe` must be on `PATH` (decodes uploads; transcodes non-wav TTS).
-- SenseVoice is tuned for short utterances, so decoding is always VAD-chunked (`ASR_ENGINE=sensevoice` default). `paraformer` can decode one-shot.
+- Decoding is always VAD-chunked. `ASR_ENGINE` selects `sensevoice` (default; punctuation + ITN), `firered` (FireRedASR2-AED zh/en, int8; higher accuracy, slower; punctuation added by the CT-Transformer model in `models/punctuation` when present), or `paraformer` (older zh model).
 - TTS engines: `multilingual` (NeuTTS Mini 1 for zh + Supertonic router for en/others), `supertonic`, `kitten`, `kokoro`, `neutts`, `kitten2mini`, `moss`. `/v1/audio/speech` returns 503 when no TTS model is loaded.
 - `/tmp` on this host may be a small RAM tmpfs; the systemd unit sets `TMPDIR=/var/tmp/speech-local` because Starlette spools uploads >1 MB before the handler runs.
 
@@ -49,8 +50,8 @@ ASR_MODEL_DIR=~/.cache/speech-local/models \
 | var | purpose |
 |---|---|
 | `ASR_MODEL_DIR` | model directory (default `~/.cache/speech-local/models`) |
-| `ASR_ENGINE` | `sensevoice` (default) or `paraformer` |
-| `ASR_LANGUAGE` | SenseVoice language hint (default `auto`) |
+| `ASR_ENGINE` | `sensevoice` (default), `firered`, or `paraformer` |
+| `ASR_LANGUAGE` | SenseVoice default language (default `auto`; use `zh` — `auto` mislabels short Mandarin chunks as Japanese). A request's `language` field overrides it (`zh-CN` → `zh`). |
 | `ASR_USE_ITN` | SenseVoice inverse text normalization (default `1`) |
 | `ASR_HOST` / `ASR_PORT` | listen address (default `0.0.0.0:8082`) |
 | `ASR_NUM_THREADS` | ONNX threads (default: all cores) |

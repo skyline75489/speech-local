@@ -18,7 +18,12 @@
 
 set -euo pipefail
 
-TARGET="${1:-$HOME/.cache/speech-local/models}"
+FETCH_FIRERED=0
+ARGS=()
+for arg in "$@"; do
+  if [ "$arg" = "--firered" ]; then FETCH_FIRERED=1; else ARGS+=("$arg"); fi
+done
+TARGET="${ARGS[0]:-$HOME/.cache/speech-local/models}"
 RELEASES="https://github.com/k2-fsa/sherpa-onnx/releases/download"
 CURL=(curl -fL --retry 5 --retry-delay 5 --retry-all-errors -C - --connect-timeout 20)
 
@@ -45,6 +50,29 @@ mkdir -p "$TARGET/asr/paraformer"
 cp -f "$SRC"/*.onnx "$SRC"/tokens.txt "$TARGET/asr/paraformer/" 2>/dev/null || true
 [ -f "$TARGET/asr/paraformer/model.int8.onnx" ] || cp -f "$SRC/model.onnx" "$TARGET/asr/paraformer/model.onnx" 2>/dev/null || true
 ls -la "$TARGET/asr/paraformer"
+
+if [ "$FETCH_FIRERED" = 1 ]; then
+  echo "== ASR (FireRedASR2-AED, int8 ONNX, zh/en)"
+  if [ -s "$TARGET/asr/firered/encoder.int8.onnx" ] && [ -s "$TARGET/asr/firered/decoder.int8.onnx" ]; then
+    echo "  have firered"
+  else
+    fetch "$RELEASES/asr-models/sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26.tar.bz2" "$TMP/firered.tar.bz2"
+    tar xjf "$TMP/firered.tar.bz2" -C "$TMP"
+    FR="$(find "$TMP" -maxdepth 2 -name 'encoder.int8.onnx' -printf '%h\n' | head -1)"
+    if [ -z "$FR" ]; then echo "ERROR: FireRedASR files not found in the archive" >&2; exit 1; fi
+    mkdir -p "$TARGET/asr/firered"
+    cp -f "$FR"/encoder.int8.onnx "$FR"/decoder.int8.onnx "$FR"/tokens.txt "$TARGET/asr/firered/"
+  fi
+  if [ -s "$TARGET/punctuation/model.int8.onnx" ]; then
+    echo "  have punctuation"
+  else
+    echo "== punctuation (CT-Transformer zh/en, int8 ONNX)"
+    fetch "$RELEASES/punctuation-models/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8.tar.bz2" "$TMP/punct.tar.bz2"
+    tar xjf "$TMP/punct.tar.bz2" -C "$TMP"
+    PUNCT="$(find "$TMP" -maxdepth 2 -name 'model.int8.onnx' -printf '%h\n' | head -1)"
+    [ -n "$PUNCT" ] && mkdir -p "$TARGET/punctuation" && cp -f "$PUNCT/model.int8.onnx" "$TARGET/punctuation/"
+  fi
+fi
 
 echo "== VAD (silero)"
 fetch "$RELEASES/asr-models/silero_vad.onnx" "$TARGET/vad/silero_vad.onnx"

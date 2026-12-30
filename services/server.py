@@ -24,7 +24,16 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from asr import MODEL_DIR, NUM_THREADS, AsrState, decode_audio, load_asr, log, transcribe_samples
+from asr import (
+    MODEL_DIR,
+    NUM_THREADS,
+    AsrState,
+    decode_audio,
+    load_asr,
+    log,
+    normalize_language,
+    transcribe_samples,
+)
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from tts import (
@@ -157,7 +166,10 @@ async def transcriptions(request: Request) -> JSONResponse:
             return JSONResponse({"error": "empty audio"}, status_code=400)
 
         segments, duration = transcribe_samples(
-            MODELS.asr, samples, speakers_hint if (speakers_hint and diarize) else None
+            MODELS.asr,
+            samples,
+            speakers_hint if (speakers_hint and diarize) else None,
+            language=normalize_language(language),
         )
 
         elapsed = time.time() - started
